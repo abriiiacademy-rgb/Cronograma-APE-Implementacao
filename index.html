@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Método APE — Cronograma</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--surface:#0d1220;--card:#0f1828;
+  --border:rgba(0,210,195,.1);--bh:rgba(0,210,195,.35);
+  --accent:#00d2c3;--adim:rgba(0,210,195,.1);
+  --text:#dde8f0;--muted:#6b8090;--dim:#2a3a48;
+  --P:#00d2c3;--V:#2e9fff;--M:#9966ff;--I:#00b896;
+  --PB:rgba(0,210,195,.08);--VB:rgba(46,159,255,.08);
+  --MB:rgba(153,102,255,.08);--IB:rgba(0,184,150,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;line-height:1.6;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,210,195,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,210,195,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+/* HEADER */
+.hdr{position:relative;z-index:1;text-align:center;padding:56px 20px 40px}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--adim);border:1px solid var(--bh);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;padding:6px 14px;border-radius:100px;margin-bottom:24px}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hdr h1{font-size:clamp(32px,9vw,68px);font-weight:700;letter-spacing:-.035em;line-height:1;margin-bottom:12px}
+.hdr h1 em{font-style:normal;color:var(--accent)}
+.hdr p{color:var(--muted);font-size:14px;margin:0 auto 32px;max-width:340px;line-height:1.5}
+.stats{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:9px 18px;font-size:13px;display:flex;align-items:center;gap:10px;width:fit-content}
+.sdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* STICKY TABS NAV */
+.tabnav{position:sticky;top:0;z-index:9999;background:rgba(7,9,15,.98);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:32px}
+.tabnav-inner{display:flex;overflow-x:auto;padding:8px 16px;gap:4px;scrollbar-width:none;-ms-overflow-style:none}
+.tabnav-inner::-webkit-scrollbar{display:none}
+.tb{background:none;border:1px solid transparent;border-radius:8px;color:var(--muted);cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:10px 16px;white-space:nowrap;transition:all .2s;flex-shrink:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tb.active{background:var(--adim);border-color:var(--bh);color:var(--accent)}
+
+/* CONTENT */
+.content{max-width:1140px;margin:0 auto;padding:36px 16px 64px;position:relative;z-index:1}
+
+/* MONTH PANEL — hidden by default */
+.month{display:none}
+.month.active{display:block}
+
+/* MONTH HEADER */
+.mnum{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--accent);background:var(--adim);border:1px solid var(--bh);border-radius:6px;padding:4px 10px;margin-bottom:12px}
+.mtitle{font-size:clamp(20px,5vw,32px);font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.mfocus{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:28px}
+
+/* LEGEND */
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:28px}
+.leg{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.3}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:540px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ct{height:3px;flex-shrink:0}
+.card.p .ct{background:var(--P)}.card.v .ct{background:var(--V)}
+.card.m .ct{background:var(--M)}.card.i .ct{background:var(--I)}
+.cb{padding:16px;display:flex;flex-direction:column;flex:1}
+.cmeta{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px}
+.cdate{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;line-height:1}
+.ctimed{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);line-height:1.6;margin-top:2px}
+.cbadge{font-size:9px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:.08em;padding:3px 8px;border-radius:100px;flex-shrink:0;margin-top:2px;white-space:nowrap}
+.card.p .cbadge{background:var(--PB);color:var(--P)}.card.v .cbadge{background:var(--VB);color:var(--V)}
+.card.m .cbadge{background:var(--MB);color:var(--M)}.card.i .cbadge{background:var(--IB);color:var(--I)}
+.ctitle{font-size:14px;font-weight:600;line-height:1.35;margin-bottom:8px}
+.cobj{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;flex:1}
+.cresult{border-left:2px solid;border-radius:0 6px 6px 0;padding:8px 10px;margin-top:auto}
+.card.p .cresult{border-color:var(--P);background:var(--PB)}.card.v .cresult{border-color:var(--V);background:var(--VB)}
+.card.m .cresult{border-color:var(--M);background:var(--MB)}.card.i .cresult{border-color:var(--I);background:var(--IB)}
+.rlabel{font-size:9px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:.09em;margin-bottom:3px}
+.card.p .rlabel{color:var(--P)}.card.v .rlabel{color:var(--V)}
+.card.m .rlabel{color:var(--M)}.card.i .rlabel{color:var(--I)}
+.rtext{font-size:11.5px;color:var(--muted);line-height:1.5}
+.ph{background:var(--surface);border:1px dashed var(--dim);border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:140px;padding:20px;text-align:center}
+.ph p{color:var(--dim);font-size:12px;line-height:1.6}
+.ph span{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;color:#00b89640;letter-spacing:.1em;margin-bottom:6px}
+
+footer{position:relative;z-index:1;text-align:center;padding:32px 20px;border-top:1px solid var(--border)}
+footer p{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;line-height:1.8}
+footer strong{color:var(--muted)}
+</style>
+</head>
+<body ontouchstart="">
+
+<header class="hdr">
+  <div class="badge"><span class="badge-dot"></span>MÉTODO APE + IMPLEMENTAÇÃO</div>
+  <h1>Crono&shy;grama<br><em>6 Meses</em></h1>
+  <p>Quartas-feiras às 19h00<br>Abril a Setembro de 2026</p>
+  <div class="stats">
+    <div class="stat"><span class="sdot" style="background:var(--P)"></span>6 encontros presenciais · 1h50</div>
+    <div class="stat"><span class="sdot" style="background:var(--V)"></span>6 aulas de vendas · 1h30</div>
+    <div class="stat"><span class="sdot" style="background:var(--M)"></span>6 aulas de marketing · 1h30</div>
+    <div class="stat"><span class="sdot" style="background:var(--I)"></span>5 aulas de implementação · 1h30</div>
+  </div>
+</header>
+
+<!-- STICKY TABS -->
+<div class="tabnav" id="tabnav">
+  <div class="tabnav-inner">
+    <button class="tb active" id="tb1">Mês 1 — Abril</button>
+    <button class="tb" id="tb2">Mês 2 — Maio</button>
+    <button class="tb" id="tb3">Mês 3 — Junho</button>
+    <button class="tb" id="tb4">Mês 4 — Julho</button>
+    <button class="tb" id="tb5">Mês 5 — Agosto</button>
+    <button class="tb" id="tb6">Mês 6 — Setembro</button>
+  </div>
+</div>
+
+<main class="content">
+
+  <div class="legend">
+    <div class="leg"><span class="ldot" style="background:var(--P)"></span>Presencial<br>1ª quarta · 1h50</div>
+    <div class="leg"><span class="ldot" style="background:var(--V)"></span>Vendas online<br>2ª quarta · 1h30</div>
+    <div class="leg"><span class="ldot" style="background:var(--M)"></span>Marketing online<br>3ª quarta · 1h30</div>
+    <div class="leg"><span class="ldot" style="background:var(--I)"></span>Implementação<br>4ª quarta · 1h30</div>
+  </div>
+
+  <!-- MÊS 1 -->
+  <section class="month active" id="m1">
+    <div class="mnum">MÊS 01 · ABRIL 2026</div>
+    <div class="mtitle">Fundação e Autoridade</div>
+    <div class="mfocus">Criar pertencimento, instalar linguagem comum, demonstrar autoridade técnica.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">15/04</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Fundação e Autoridade</div>
+        <div class="cobj">Quebra-gelo, visão dos 6 meses, ritual cultural ABRii, funil demonstrado ao vivo e mini-palestra: processo vence improviso.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cultura ABRii instalada. Ansiedade reduzida. Expectativa alinhada.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">22/04</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">Nova Consciência em Vendas</div>
+        <div class="cobj">Ajustar mentalidade antes da técnica. Evolução: Transação → Conexão → Autoridade. Método P.A.V e Filosofia A.P.E como base de tudo.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Mentalidade comercial ajustada. Papel estratégico do vendedor compreendido.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">29/04</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">Fundamentos do Marketing Não-Linear</div>
+        <div class="cobj">Marketing como arquitetura de aquisição. Tráfego vs Atenção vs Confiança, marketing linear vs não-linear e conceito de efeito eco.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente entende marketing como sistema. Visão de ecossistema digital clara.</div></div>
+      </div></div>
+      <div class="ph"><p><span>IMPLEMENTAÇÃO</span>Abril tem apenas 3 quartas a partir do dia 15. A implementação inicia em Maio.</p></div>
+    </div>
+  </section>
+
+  <!-- MÊS 2 -->
+  <section class="month" id="m2">
+    <div class="mnum">MÊS 02 · MAIO 2026</div>
+    <div class="mtitle">Ecossistema e Intenção</div>
+    <div class="mfocus">Romper pensamento linear, conectar marketing e vendas, mostrar que a venda começa antes do WhatsApp.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">06/05</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Ecossistema e Intenção</div>
+        <div class="cobj">Jornada real do cliente no quadro, diagnóstico de perfis, integração marketing → vendas demonstrada ao vivo e premiações por evolução.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Visão sistêmica instalada. A venda começa antes do WhatsApp.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">13/05</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">Estrutura Comercial e Previsibilidade</div>
+        <div class="cobj">Inside Sales, Inbound vs Outbound, qualificação MQL/SQL, canais de aquisição e métricas essenciais: CAC, LTV e conversão.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Pipeline conceitual entendido. Métricas claras.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">20/05</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">Google & Google Meu Negócio</div>
+        <div class="cobj">Google como canal de validação, não de descoberta. Comportamento de busca, vitrine no GMN, avaliações como reputação pública.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Google entendido como confirmação. Reputação como ativo.</div></div>
+      </div></div>
+      <div class="card i"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">27/05</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">IMPL.</div></div>
+        <div class="ctitle">Cadastro de Contatos, Empresas e Negócios</div>
+        <div class="cobj">Inserir e organizar no Agendor. Criar contato (PF), empresa (PJ), associar vínculo, criar negócio e associar ao funil da aula anterior.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cada aluno com 1 contato + 1 empresa + 1 negócio criado e associado.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- MÊS 3 -->
+  <section class="month" id="m3">
+    <div class="mnum">MÊS 03 · JUNHO 2026</div>
+    <div class="mtitle">Conexão, Conversa e Conversão</div>
+    <div class="mfocus">Tornar vendas técnicas e previsíveis, corrigir erros antes que virem hábito.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">03/06</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Conexão, Conversa e Conversão</div>
+        <div class="cobj">Simulação pausada com feedback, leitura DISC em tempo real, análise coletiva de scripts e aprendizado visceral com energia alta e erro seguro.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Técnica de vendas instalada. Erros corrigidos. Confiança aumentada.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">10/06</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">ICP e Estratégia de Valor</div>
+        <div class="cobj">Vender para quem compra e permanece. Critérios do cliente ideal: dor, valor, comportamento. Tipos de cliente e Modelo ABRii com alinhamento de oferta.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">ICP definido. Clareza sobre cliente ideal.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">17/06</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">Instagram e Facebook</div>
+        <div class="cobj">Redes como canais de atenção, narrativa e autoridade. Conteúdo de alcance vs conversão, construção de narrativa e Reels como ativadores de memória.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Redes como ferramentas estratégicas. Narrativa clara.</div></div>
+      </div></div>
+      <div class="card i"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">24/06</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">IMPL.</div></div>
+        <div class="ctitle">Gerenciamento de Atividades e Tarefas</div>
+        <div class="cobj">Organizar rotina comercial e garantir follow-up. Criar ligações, reuniões e e-mails agendados, concluir atividades e visualizar o dashboard no Agendor.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Rotina comercial estruturada. Tarefas agendadas.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- MÊS 4 -->
+  <section class="month" id="m4">
+    <div class="mnum">MÊS 04 · JULHO 2026</div>
+    <div class="mtitle">Operação, Rotina e Controle</div>
+    <div class="mfocus">Matar romantização, mostrar que performance nasce da rotina.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">01/07</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Operação, Rotina e Controle</div>
+        <div class="cobj">Auditoria guiada (o que observar, não o que julgar), estruturação da rotina comercial ideal, correção coletiva de padrões e sensação de controle.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente domina rotina e controle. Performance clara.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">08/07</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">Conexão e Leitura de Cliente</div>
+        <div class="cobj">DISC aplicado, linguagem do amor no comercial, identificação de perfil em tempo real, rapport consciente e aplicação A.P.E na conexão.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Conexão instantânea com cliente. Leitura precisa.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">15/07</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">WhatsApp como Ambiente de Decisão</div>
+        <div class="cobj">WhatsApp como ambiente de conversão. Perfil comercial, tom e coerência emocional, erros que matam a venda e transição natural entre redes.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente conversa melhor. WhatsApp como ferramenta de conversão.</div></div>
+      </div></div>
+      <div class="card i"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">22/07</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">IMPL.</div></div>
+        <div class="ctitle">IA nos Negócios — Visão Estratégica</div>
+        <div class="cobj">IA além do hype: casos práticos em Vendas, Marketing e Operacional. O que NÃO fazer e como usar assertivamente em qualquer negócio.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente entende IA como ferramenta estratégica. Visão clara de aplicação assertiva.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- MÊS 5 -->
+  <section class="month" id="m5">
+    <div class="mnum">MÊS 05 · AGOSTO 2026</div>
+    <div class="mtitle">Performance, Evolução e Futuro</div>
+    <div class="mfocus">Consolidar identidade profissional, tornar evolução visível, projetar próximos níveis.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">05/08</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Performance, Evolução e Futuro</div>
+        <div class="cobj">Antes e depois real com resultados, mesa de visão estratégica, ritual de evolução e premiação por disciplina, evolução e performance.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente vê a própria evolução. Motivação para escala.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">12/08</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">Abordagem, Diagnóstico e Fechamento</div>
+        <div class="cobj">Conversas que convertem. Script A.P.E de prospecção, diagnóstico de dor e urgência, tratamento ético de objeções e fechamento com upsell e cross-sell.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente aprende a fechar com técnica. Conversão aumenta.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">19/08</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">Integração dos Canais</div>
+        <div class="cobj">Visão sistêmica do marketing orgânico completo. Ecossistema, fluxos de circulação, loops de retorno entre canais e congruência de linguagem e posicionamento.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Marketing integrado ao comercial. Sistema funcionando.</div></div>
+      </div></div>
+      <div class="card i"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">26/08</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">IMPL.</div></div>
+        <div class="ctitle">Configurar Copiloto de IA</div>
+        <div class="cobj">Mapear processos, linguagem e valores do negócio. Treinar IA com dados do cliente para Marketing (copy), Vendas (scripts) e Operacional (automação).</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Copiloto de IA configurado. Uso assertivo em 3 frentes.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- MÊS 6 -->
+  <section class="month" id="m6">
+    <div class="mnum">MÊS 06 · SETEMBRO 2026</div>
+    <div class="mtitle">Encerramento + IA</div>
+    <div class="mfocus">Finalizar com IA, visão de futuro e integrar software de atendimento com IA.</div>
+    <div class="grid">
+      <div class="card p"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">02/09</div><div class="ctimed">19h00 · 1h50 · Presencial</div></div><div class="cbadge">PRESENCIAL</div></div>
+        <div class="ctitle">Encerramento + Visão de Futuro + IA</div>
+        <div class="cobj">Propósito ABRii, visão de futuro individual, apresentação do software de IA, pitch de produtos avançados e ritual de certificação com foto oficial.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Encerramento épico. Alinhamento futuro. IA apresentada. Certificação entregue.</div></div>
+      </div></div>
+      <div class="card v"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">09/09</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">VENDAS</div></div>
+        <div class="ctitle">Pós-venda, LTV e Evolução</div>
+        <div class="cobj">Crescimento contínuo e retenção. Estratégias de recompra, aumento de LTV (Lifetime Value), Score Lead e rotina de indicadores para evolução.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Cliente aprende fidelização. LTV aumenta.</div></div>
+      </div></div>
+      <div class="card m"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">16/09</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">MARKETING</div></div>
+        <div class="ctitle">Resumo Final do Sistema</div>
+        <div class="cobj">Ecossistema completo consolidado: Instagram → Atenção, Google → Confirmação, WhatsApp → Conversão. Visão final integrada e próximos passos.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">Ecossistema digital integrado e consolidado. Visão final sistêmica.</div></div>
+      </div></div>
+      <div class="card i"><div class="ct"></div><div class="cb">
+        <div class="cmeta"><div><div class="cdate">23/09</div><div class="ctimed">19h00 · 1h30 · Online</div></div><div class="cbadge">IMPL.</div></div>
+        <div class="ctitle">Configurar Software + IA de Atendimento</div>
+        <div class="cobj">Instalar IA nas operações de atendimento para potencializar qualidade e gerar mais tempo nas operações de fechamento. Encerramento da jornada.</div>
+        <div class="cresult"><div class="rlabel">RESULTADO</div><div class="rtext">IA de atendimento instalada e operacional. Jornada de 6 meses concluída.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>Método APE + Implementação</strong><br>Abril – Setembro 2026 · Quartas-feiras às 19h00 · 23 encontros</p>
+</footer>
+
+<script>
+var tabs    = ['m1','m2','m3','m4','m5','m6'];
+var btnIds  = ['tb1','tb2','tb3','tb4','tb5','tb6'];
+
+function showTab(id) {
+  // hide all months
+  tabs.forEach(function(tid) {
+    var el = document.getElementById(tid);
+    if (el) el.style.display = 'none';
+  });
+  // show selected
+  var target = document.getElementById(id);
+  if (target) target.style.display = 'block';
+  // update buttons
+  btnIds.forEach(function(bid, i) {
+    var btn = document.getElementById(bid);
+    if (btn) btn.classList.toggle('active', tabs[i] === id);
+  });
+  // scroll to just below the sticky nav
+  var nav = document.getElementById('tabnav');
+  var content = document.querySelector('.content');
+  if (nav && content) {
+    var navBottom = nav.getBoundingClientRect().bottom + (window.pageYOffset || document.documentElement.scrollTop);
+    var contentTop = content.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
+    // only scroll if content is not already visible right below nav
+    window.scrollTo(0, contentTop - nav.offsetHeight - 8);
+  }
+}
+
+// attach events
+btnIds.forEach(function(bid, i) {
+  var btn = document.getElementById(bid);
+  if (!btn) return;
+  var tid = tabs[i];
+  function handler(e) { e.preventDefault(); e.stopPropagation(); showTab(tid); }
+  btn.addEventListener('touchend', handler, false);
+  btn.addEventListener('click',    handler, false);
+});
+
+// init — show month 1
+showTab('m1');
+</script>
+</body>
+</html>
